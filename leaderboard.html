@@ -1,0 +1,116 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Leaderboard | Oxford Quiz</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .leaderboard {
+            max-width: 650px;
+            margin: 30px auto;
+        }
+
+        .team {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #080b18;
+            border: 1px solid #653cff;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 12px;
+            font-size: 18px;
+        }
+
+        .rank {
+            color: #00eaff;
+            font-weight: bold;
+            margin-right: 12px;
+        }
+
+        .points {
+            color: #00ff88;
+            font-weight: bold;
+        }
+
+        .first {
+            border: 2px solid gold;
+            box-shadow: 0 0 18px #ffd70055;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 25px;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>OXFORD QUIZ COMPETITION 2083</h1>
+    <p>THE BATTLE FOR THE CHAMPIONSHIP</p>
+</header>
+
+<main>
+    <h2>🏆 LIVE LEADERBOARD</h2>
+    <p>House rankings update automatically!</p>
+
+    <div class="leaderboard" id="leaderboard">
+        Loading scores...
+    </div>
+
+    <a href="/dashboard" class="back">
+        <button type="button">BACK TO DASHBOARD</button>
+    </a>
+</main>
+
+<script>
+async function updateLeaderboard() {
+    try {
+        const response = await fetch("/api/scores");
+
+        if (!response.ok) {
+            throw new Error("Could not load scores");
+        }
+
+        const scores = await response.json();
+        const board = document.getElementById("leaderboard");
+
+        board.innerHTML = "";
+
+        scores.forEach((team, index) => {
+            const row = document.createElement("div");
+
+            row.className = "team" + (index === 0 ? " first" : "");
+
+            const name = document.createElement("strong");
+            name.innerHTML =
+                '<span class="rank">#' + (index + 1) +
+                '</span>' + team.house;
+
+            const points = document.createElement("span");
+            points.className = "points";
+            points.textContent = team.points + " POINTS";
+
+            row.append(name, points);
+            board.appendChild(row);
+        });
+
+    } catch (error) {
+        document.getElementById("leaderboard").textContent =
+            "Unable to load leaderboard.";
+    }
+}
+
+updateLeaderboard();
+setInterval(updateLeaderboard, 3000);
+</script>
+
+</body>
+</html>

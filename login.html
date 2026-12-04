@@ -1,0 +1,38 @@
+ 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Oxford Quiz Competition 2083</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <header>
+        <h1>OXFORD QUIZ COMPETITION 2083</h1>
+        <p>Enter the arena. Test your knowledge!</p>
+    </header>
+
+    <main>
+        <h2>PLAYER LOGIN</h2>
+
+        <form action="/login" method="POST">
+            <input type="email" name="email" placeholder="Enter your email" required>
+            <br><br>
+
+            <input type="password" name="password" placeholder="Enter your password" required>
+            <br><br>
+
+            <button type="submit">LOGIN</button>
+        </form>
+
+        <p>Welcome to the competition!</p>
+    </main>
+
+    <footer>
+        <p>© 2083 Oxford Quiz Competition</p>
+    </footer>
+
+</body>
+</html>

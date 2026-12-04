@@ -1,0 +1,392 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Oxford Quiz Competition 2083</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+<style>
+.info-card {
+    background: #080b18;
+    border: 1px solid #653cff;
+    border-radius: 12px;
+    padding: 15px;
+    margin: 12px 0;
+}
+#options button {
+    display: block;
+    width: 100%;
+    margin: 10px auto;
+}
+.house-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 12px;
+    margin: 8px 0;
+    background: #080b18;
+    border: 1px solid #653cff;
+    border-radius: 10px;
+}
+#message {
+    font-size: 22px;
+    font-weight: bold;
+    margin: 20px;
+}
+#confetti-container {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 9999;
+}
+.confetti {
+    position: absolute;
+    top: -20px;
+    width: 10px;
+    height: 15px;
+    animation: fall 2.5s linear forwards;
+}
+@keyframes fall {
+    to {
+        transform: translateY(110vh) rotate(720deg);
+    }
+}
+.hooray {
+    animation: hooray .5s ease-in-out 3;
+}
+@keyframes hooray {
+    50% {
+        transform: scale(1.2);
+        color: #00eaff;
+        text-shadow: 0 0 25px #00eaff;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>OXFORD QUIZ COMPETITION 2083</h1>
+    <p>THE ULTIMATE HOUSE CHAMPIONSHIP</p>
+</header>
+
+<main>
+    <h2>GENERAL KNOWLEDGE ROUND</h2>
+
+    <div class="info-card">
+        <p>QUESTION</p>
+        <h2 id="progress">1 / 32</h2>
+        <p>CURRENT HOUSE</p>
+        <h2 id="currentHouse">Machhapuchhre</h2>
+        <p id="direction">CLOCKWISE</p>
+        <h2 id="timer">30 SECONDS</h2>
+    </div>
+
+    <h2 id="question">Loading question...</h2>
+    <div id="options"></div>
+    <h2 id="message"></h2>
+
+    <button id="nextButton" onclick="nextQuestion()" hidden>
+        NEXT QUESTION
+    </button>
+
+    <section>
+        <h2>OVERALL LIVE LEADERBOARD</h2>
+        <div id="scores"></div>
+    </section>
+</main>
+
+<div id="confetti-container"></div>
+
+<footer>
+    <p>© 2083 Oxford Quiz Competition</p>
+</footer>
+
+<script>
+const houses = [
+    "Machhapuchhre",
+    "Annapurna",
+    "Dhaulagiri",
+    "Sagarmatha"
+];
+
+const questionBank = {
+Machhapuchhre: [
+{q:"Which treaty ended the Anglo-Nepalese War?",o:["Treaty of Sugauli","Treaty of Thapathali","Treaty of Betrawati","Treaty of Lhasa"],a:"Treaty of Sugauli"},
+{q:"Who founded the Gorkha Kingdom?",o:["Prithvi Narayan Shah","Dravya Shah","Ram Shah","Nara Bhupal Shah"],a:"Dravya Shah"},
+{q:"Which is the largest district of Nepal by area?",o:["Humla","Dolpa","Mustang","Taplejung"],a:"Dolpa"},
+{q:"In which year was Nepal Sambat introduced?",o:["879 AD","1200 AD","1768 AD","1846 AD"],a:"879 AD"},
+{q:"Who wrote The Discovery of India?",o:["Mahatma Gandhi","Jawaharlal Nehru","Rabindranath Tagore","Sardar Patel"],a:"Jawaharlal Nehru"},
+{q:"Which lake is the deepest in Nepal?",o:["Phewa","Rara","Shey Phoksundo","Tilicho"],a:"Shey Phoksundo"},
+{q:"Who was the first elected Prime Minister of Nepal?",o:["B. P. Koirala","Jung Bahadur Rana","M. P. Koirala","Tanka Prasad Acharya"],a:"B. P. Koirala"},
+{q:"Which river system includes the Arun River?",o:["Karnali","Gandaki","Koshi","Mahakali"],a:"Koshi"}
+],
+Annapurna: [
+{q:"Which civilization developed the earliest known writing system?",o:["Greek","Sumerian","Roman","Persian"],a:"Sumerian"},
+{q:"Who first reached the South Pole?",o:["Robert Scott","Roald Amundsen","Ernest Shackleton","Edmund Hillary"],a:"Roald Amundsen"},
+{q:"Which strait connects the Persian Gulf with the Gulf of Oman?",o:["Malacca","Bering","Hormuz","Gibraltar"],a:"Hormuz"},
+{q:"Which empire built Persepolis?",o:["Roman","Achaemenid","Ottoman","Mughal"],a:"Achaemenid"},
+{q:"What is the capital of Kazakhstan?",o:["Almaty","Tashkent","Astana","Bishkek"],a:"Astana"},
+{q:"Which battle took place in England in 1066?",o:["Waterloo","Hastings","Agincourt","Trafalgar"],a:"Hastings"},
+{q:"Which country was formerly called Abyssinia?",o:["Eritrea","Ethiopia","Sudan","Somalia"],a:"Ethiopia"},
+{q:"Who was the first woman to win a Nobel Prize?",o:["Marie Curie","Jane Addams","Mother Teresa","Dorothy Hodgkin"],a:"Marie Curie"}
+],
+Dhaulagiri: [
+{q:"Which element has the chemical symbol W?",o:["Tin","Tungsten","Silver","Zinc"],a:"Tungsten"},
+{q:"What is Saturn's largest moon?",o:["Europa","Titan","Ganymede","Io"],a:"Titan"},
+{q:"Who proposed the uncertainty principle?",o:["Niels Bohr","Werner Heisenberg","Max Planck","Erwin Schrodinger"],a:"Werner Heisenberg"},
+{q:"Which cell organelle contains most genetic material?",o:["Ribosome","Nucleus","Golgi body","Cell membrane"],a:"Nucleus"},
+{q:"What is the SI unit of capacitance?",o:["Ohm","Farad","Tesla","Henry"],a:"Farad"},
+{q:"Which planet has the shortest day?",o:["Earth","Mars","Jupiter","Venus"],a:"Jupiter"},
+{q:"Who discovered the neutron?",o:["J. J. Thomson","James Chadwick","Ernest Rutherford","John Dalton"],a:"James Chadwick"},
+{q:"What is the study of fungi called?",o:["Botany","Mycology","Ecology","Zoology"],a:"Mycology"}
+],
+Sagarmatha: [
+{q:"Which country has the oldest continuously used national flag?",o:["Nepal","Denmark","Japan","United Kingdom"],a:"Denmark"},
+{q:"Which is the deepest ocean?",o:["Atlantic","Indian","Pacific","Arctic"],a:"Pacific"},
+{q:"Who developed general relativity?",o:["Isaac Newton","Albert Einstein","Galileo","Nikola Tesla"],a:"Albert Einstein"},
+{q:"Which civilization built Machu Picchu?",o:["Maya","Roman","Inca","Egyptian"],a:"Inca"},
+{q:"Which strait separates Asia and North America?",o:["Gibraltar","Bering","Malacca","Hormuz"],a:"Bering"},
+{q:"Which gas is most abundant in Earth's atmosphere?",o:["Oxygen","Carbon dioxide","Nitrogen","Hydrogen"],a:"Nitrogen"},
+{q:"Who was the first UN Secretary-General?",o:["Dag Hammarskjold","Trygve Lie","U Thant","Kofi Annan"],a:"Trygve Lie"},
+{q:"Which country gifted the Statue of Liberty to the USA?",o:["Britain","France","Germany","Spain"],a:"France"}
+]
+};
+
+// 32-question rotation
+let questionOrder = [];
+
+for (let cycle = 0; cycle < 8; cycle++) {
+    let order = [...houses];
+
+    if (cycle % 2 === 1) order.reverse();
+
+    order.forEach(house => {
+        questionOrder.push({
+            house: house,
+            index: cycle,
+            direction: cycle % 2 === 0 ? "CLOCKWISE" : "ANTICLOCKWISE"
+        });
+    });
+}
+
+let currentQuestion = 0;
+let timeLeft = 30;
+let timerInterval;
+let answered = false;
+let scores = {};
+
+houses.forEach(h => scores[h] = 0);
+
+function renderScores(data) {
+    const div = document.getElementById("scores");
+    div.innerHTML = "";
+
+    data.forEach((item, index) => {
+        const row = document.createElement("div");
+        row.className = "house-row";
+
+        const name = document.createElement("strong");
+        name.textContent = (index + 1) + ". " + item.house;
+
+        const points = document.createElement("strong");
+        points.textContent = item.points + " POINTS";
+
+        row.append(name, points);
+        div.appendChild(row);
+    });
+}
+
+function loadScores() {
+    fetch("/api/scores")
+    .then(r => {
+        if (!r.ok) throw new Error("Score loading failed");
+        return r.json();
+    })
+    .then(data => {
+        data.forEach(item => scores[item.house] = item.points);
+        renderScores(data);
+    })
+    .catch(() => {
+        document.getElementById("scores").textContent =
+            "Unable to load database scores.";
+    });
+}
+
+function celebrate() {
+    const container = document.getElementById("confetti-container");
+
+    for (let i = 0; i < 90; i++) {
+        const piece = document.createElement("div");
+        piece.className = "confetti";
+        piece.style.left = Math.random() * 100 + "vw";
+        piece.style.backgroundColor =
+            ["#00eaff","#8b35ff","#ffff00","#00ff88","#ff4d9d"]
+            [Math.floor(Math.random() * 5)];
+        piece.style.animationDelay = Math.random() * 0.7 + "s";
+        container.appendChild(piece);
+        setTimeout(() => piece.remove(), 3500);
+    }
+
+    const message = document.getElementById("message");
+    message.classList.add("hooray");
+    setTimeout(() => message.classList.remove("hooray"), 1600);
+}
+
+function updateTimer() {
+    document.getElementById("timer").textContent =
+        timeLeft + " SECONDS";
+}
+
+function showQuestion() {
+    clearInterval(timerInterval);
+
+    if (currentQuestion >= questionOrder.length) {
+        finishQuiz();
+        return;
+    }
+
+    answered = false;
+    timeLeft = 30;
+
+    const turn = questionOrder[currentQuestion];
+    const q = questionBank[turn.house][turn.index];
+
+    document.getElementById("progress").textContent =
+        (currentQuestion + 1) + " / 32";
+
+    document.getElementById("currentHouse").textContent = turn.house;
+    document.getElementById("direction").textContent = turn.direction;
+    document.getElementById("question").textContent = q.q;
+    document.getElementById("message").textContent = "";
+    document.getElementById("nextButton").hidden = true;
+
+    const options = document.getElementById("options");
+    options.innerHTML = "";
+
+    q.o.forEach(option => {
+        const button = document.createElement("button");
+        button.textContent = option;
+        button.onclick = () => checkAnswer(option);
+        options.appendChild(button);
+    });
+
+    updateTimer();
+
+    timerInterval = setInterval(() => {
+        timeLeft--;
+        updateTimer();
+
+        if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            finishAnswer(false);
+        }
+    }, 1000);
+}
+
+function checkAnswer(selected) {
+    if (answered) return;
+
+    const turn = questionOrder[currentQuestion];
+    const q = questionBank[turn.house][turn.index];
+
+    finishAnswer(selected === q.a);
+}
+
+async function finishAnswer(correct) {
+    if (answered) return;
+
+    answered = true;
+    clearInterval(timerInterval);
+
+    const turn = questionOrder[currentQuestion];
+    const q = questionBank[turn.house][turn.index];
+
+    document.querySelectorAll("#options button").forEach(button => {
+        button.disabled = true;
+
+        if (button.textContent === q.a) {
+            button.style.border = "2px solid #00ff88";
+        }
+    });
+
+    const message = document.getElementById("message");
+
+    if (correct) {
+        message.textContent = "HOORAY! CORRECT! +10 POINTS";
+        celebrate();
+
+        try {
+            const response = await fetch("/api/award", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({house: turn.house})
+            });
+
+            if (!response.ok) throw new Error("Score save failed");
+
+            const data = await response.json();
+
+            if (!data.success) throw new Error("Score save failed");
+
+            renderScores(data.scores);
+        } catch (error) {
+            message.textContent = "SCORE SAVE FAILED! PLEASE CONTACT ADMIN.";
+            document.getElementById("nextButton").hidden = true;
+            return;
+        }
+
+    } else {
+        message.textContent = "WRONG ANSWER! Correct answer: " + q.a;
+    }
+
+    document.getElementById("nextButton").hidden = false;
+}
+
+function nextQuestion() {
+    currentQuestion++;
+    showQuestion();
+}
+
+function finishQuiz() {
+    clearInterval(timerInterval);
+
+    document.querySelector("main").innerHTML = `
+        <h1>ROUND COMPLETED!</h1>
+        <h2>FINAL OVERALL LEADERBOARD</h2>
+        <div id="finalScores"></div>
+        <p>All 32 questions have been completed!</p>
+        <button onclick="location.reload()">RESTART ROUND</button>
+    `;
+
+    fetch("/api/scores")
+    .then(r => r.json())
+    .then(data => {
+        const div = document.getElementById("finalScores");
+
+        data.forEach((item, index) => {
+            const row = document.createElement("div");
+            row.className = "house-row";
+
+            const name = document.createElement("strong");
+            name.textContent = (index + 1) + ". " + item.house;
+
+            const points = document.createElement("strong");
+            points.textContent = item.points + " POINTS";
+
+            row.append(name, points);
+            div.appendChild(row);
+        });
+    });
+}
+
+loadScores();
+showQuestion();
+
+</script>
+
+</body>
+</html>

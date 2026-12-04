@@ -1,0 +1,441 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>IQ Round | Oxford Quiz</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        main {
+            max-width: 900px;
+            margin: 40px auto;
+        }
+
+        .round-label {
+            color: #00eaff;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .question-number {
+            color: #b69cff;
+            font-size: 22px;
+            margin: 25px;
+        }
+
+        .question-box {
+            background: #080b18;
+            border: 2px solid #00eaff;
+            border-radius: 15px;
+            padding: 35px 20px;
+            margin: 25px 0;
+            box-shadow: 0 0 22px #00d9ff55;
+        }
+
+        #question {
+            font-size: 27px;
+            line-height: 1.6;
+            color: white;
+        }
+
+        .timer {
+            font-size: 42px;
+            font-weight: bold;
+            color: #00ff88;
+            margin: 20px;
+        }
+
+        .instructions {
+            color: #ffd700;
+            font-size: 17px;
+            margin: 20px;
+        }
+
+        .admin-panel {
+            background: #171f38;
+            border: 1px solid #8b35ff;
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 35px;
+        }
+
+        .house-option {
+            display: block;
+            background: #080b18;
+            padding: 15px;
+            margin: 12px auto;
+            border-radius: 9px;
+            border: 1px solid #653cff;
+            text-align: left;
+            max-width: 450px;
+            font-size: 17px;
+        }
+
+        .house-option input {
+            width: 20px;
+            margin-right: 12px;
+            accent-color: #00eaff;
+        }
+
+        #answer {
+            display: none;
+            color: #00ff88;
+            font-size: 23px;
+            font-weight: bold;
+            margin: 25px;
+        }
+
+        #nextButton {
+            display: none;
+            margin-top: 20px;
+        }
+
+        #scoreButton:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .status {
+            color: #00eaff;
+            margin: 20px;
+            font-weight: bold;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin: 15px;
+            color: #00eaff;
+        }
+
+        @media (max-width: 600px) {
+            #question {
+                font-size: 21px;
+            }
+
+            main {
+                margin: 20px 10px;
+                padding: 25px 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>OXFORD QUIZ COMPETITION 2083</h1>
+    <p>THE BATTLE FOR THE CHAMPIONSHIP</p>
+</header>
+
+<main>
+
+    <h2>🧠 IQ & GAUN KHANE KATHA ROUND</h2>
+
+    <p class="round-label">THINK SMART • ANSWER FAST</p>
+
+    <div class="question-number" id="questionNumber">
+        QUESTION 1 / 10
+    </div>
+
+    <div class="question-box">
+        <p id="question"></p>
+    </div>
+
+    <p class="instructions">
+        सबै House ले आफ्नो उत्तर सानो कागजमा लेखेर बुझाउनुहोस्।
+    </p>
+
+    <div class="timer" id="timer">30</div>
+    <p id="timerStatus">TIME REMAINING</p>
+
+    <section class="admin-panel" id="adminPanel" hidden>
+
+        <h2>HOST / ADMIN PANEL</h2>
+
+        <p>कागज जाँचिसकेपछि सही उत्तर दिने House छान्नुहोस्।</p>
+
+        <label class="house-option">
+            <input type="checkbox" value="Machhapuchhre">
+            Machhapuchhre
+        </label>
+
+        <label class="house-option">
+            <input type="checkbox" value="Annapurna">
+            Annapurna
+        </label>
+
+        <label class="house-option">
+            <input type="checkbox" value="Dhaulagiri">
+            Dhaulagiri
+        </label>
+
+        <label class="house-option">
+            <input type="checkbox" value="Sagarmatha">
+            Sagarmatha
+        </label>
+
+        <button id="scoreButton" onclick="submitScores()">
+            SUBMIT SCORES (+10 EACH)
+        </button>
+
+        <p class="status" id="status"></p>
+
+        <button id="revealButton" onclick="revealAnswer()" hidden>
+            REVEAL CORRECT ANSWER
+        </button>
+
+        <p id="answer"></p>
+
+    </section>
+
+    <button id="nextButton" onclick="nextQuestion()">
+        NEXT QUESTION →
+    </button>
+
+    <p style="margin-top:30px;">
+        <a href="/leaderboard" class="back-link">
+            🏆 VIEW LIVE LEADERBOARD
+        </a>
+    </p>
+
+    <a href="/dashboard" class="back-link">
+        BACK TO DASHBOARD
+    </a>
+
+</main>
+
+<script>
+
+const questions = [
+
+    {
+        question: "एउटा परिवारमा ५ छोरी छन्। प्रत्येक छोरीको एउटै भाइ छ। परिवारमा जम्मा कति छोराछोरी छन्?",
+        answer: "६ जना"
+    },
+
+    {
+        question: "कुन कुरा अरूलाई सुकाउँदा आफैँ भिज्छ?",
+        answer: "तौलिया"
+    },
+
+    {
+        question: "३ वटा कुखुराले ३ दिनमा ३ वटा अण्डा पार्छन् भने ६ वटा कुखुराले ६ दिनमा कति अण्डा पार्छन्?",
+        answer: "१२ वटा"
+    },
+
+    {
+        question: "कुन चिजको दाँत हुन्छ तर टोक्न सक्दैन?",
+        answer: "काइँयो"
+    },
+
+    {
+        question: "कुन कुरा जति बाँड्यो त्यति बढ्छ?",
+        answer: "ज्ञान"
+    },
+
+    {
+        question: "एउटा घडीले ६ पटक घण्टी बजाउन ५ सेकेन्ड लगाउँछ भने १२ पटक बजाउन कति सेकेन्ड लाग्छ?",
+        answer: "११ सेकेन्ड"
+    },
+
+    {
+        question: "कुन चिजको घाँटी हुन्छ तर टाउको हुँदैन?",
+        answer: "बोतल"
+    },
+
+    {
+        question: "एउटा दौडमा दोस्रो स्थानमा रहेको व्यक्तिलाई उछिन्यौ भने अब तिमी कुन स्थानमा हुन्छौ?",
+        answer: "दोस्रो स्थान"
+    },
+
+    {
+        question: "कुन चिज फुटाएपछि मात्र प्रयोग गर्न सकिन्छ?",
+        answer: "अण्डा"
+    },
+
+    {
+        question: "१० बाट १० घटाउँदा कति बाँकी रहन्छ?",
+        answer: "शून्य"
+    }
+
+];
+
+let currentQuestion = 0;
+let timeLeft = 30;
+let timerInterval;
+let scoresSubmitted = false;
+
+function showQuestion() {
+
+    clearInterval(timerInterval);
+
+    scoresSubmitted = false;
+    timeLeft = 30;
+
+    document.getElementById("questionNumber").textContent =
+        "QUESTION " + (currentQuestion + 1) + " / 10";
+
+    document.getElementById("question").textContent =
+        questions[currentQuestion].question;
+
+    document.getElementById("timer").textContent = timeLeft;
+    document.getElementById("timer").style.color = "#00ff88";
+
+    document.getElementById("timerStatus").textContent =
+        "TIME REMAINING";
+
+    document.getElementById("adminPanel").hidden = true;
+    document.getElementById("nextButton").style.display = "none";
+
+    document.getElementById("answer").style.display = "none";
+    document.getElementById("answer").textContent = "";
+
+    document.getElementById("status").textContent = "";
+
+    document.getElementById("revealButton").hidden = true;
+
+    document.querySelectorAll(
+        '.house-option input'
+    ).forEach(box => {
+        box.checked = false;
+    });
+
+    timerInterval = setInterval(() => {
+
+        timeLeft--;
+
+        document.getElementById("timer").textContent = timeLeft;
+
+        if (timeLeft <= 10) {
+            document.getElementById("timer").style.color = "#ff4444";
+        }
+
+        if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+
+            document.getElementById("timerStatus").textContent =
+                "TIME OVER!";
+
+            document.getElementById("adminPanel").hidden = false;
+        }
+
+    }, 1000);
+
+}
+
+async function submitScores() {
+
+    if (scoresSubmitted) return;
+
+    const selectedHouses = Array.from(
+        document.querySelectorAll(
+            '.house-option input:checked'
+        )
+    ).map(box => box.value);
+
+    const scoreButton = document.getElementById("scoreButton");
+
+    scoreButton.disabled = true;
+    document.getElementById("status").textContent =
+        "Submitting scores...";
+
+    try {
+
+        for (const house of selectedHouses) {
+
+            const response = await fetch("/api/award", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    house: house
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error("Score submission failed");
+            }
+
+        }
+
+        scoresSubmitted = true;
+
+        document.getElementById("status").textContent =
+            selectedHouses.length +
+            " House(s) awarded 10 points each!";
+
+        document.getElementById("revealButton").hidden = false;
+
+        document.getElementById("nextButton").style.display =
+            "inline-block";
+
+        if (currentQuestion === questions.length - 1) {
+            document.getElementById("nextButton").textContent =
+                "FINISH ROUND 🏆";
+        }
+
+    } catch (error) {
+
+        document.getElementById("status").textContent =
+            "Could not submit scores. Please check the connection.";
+
+        scoreButton.disabled = false;
+
+    }
+
+}
+
+function revealAnswer() {
+
+    const answerElement = document.getElementById("answer");
+
+    answerElement.textContent =
+        "CORRECT ANSWER: " + questions[currentQuestion].answer;
+
+    answerElement.style.display = "block";
+
+}
+
+function nextQuestion() {
+
+    if (!scoresSubmitted) return;
+
+    if (currentQuestion < questions.length - 1) {
+
+        currentQuestion++;
+        document.getElementById("scoreButton").disabled = false;
+
+        showQuestion();
+
+    } else {
+
+        clearInterval(timerInterval);
+
+        document.querySelector("main").innerHTML = `
+            <h2>🏆 IQ ROUND COMPLETED!</h2>
+            <p>All 10 questions have been completed.</p>
+            <p>Maximum possible points per House: 100</p>
+            <br>
+            <a href="/leaderboard">
+                <button>VIEW FINAL LEADERBOARD</button>
+            </a>
+            <br><br>
+            <a href="/dashboard">BACK TO DASHBOARD</a>
+        `;
+
+    }
+
+}
+
+showQuestion();
+
+</script>
+
+</body>
+</html>

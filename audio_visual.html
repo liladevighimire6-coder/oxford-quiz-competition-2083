@@ -1,0 +1,477 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Oxford Audio Visual Round</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 20px;
+    background: #080d1c;
+    color: white;
+    font-family: Arial, sans-serif;
+    text-align: center;
+}
+
+.container { max-width: 1000px; margin: auto; }
+
+h1 {
+    color: #00e5ff;
+    text-shadow: 0 0 15px #00e5ff;
+}
+
+.panel {
+    background: #121d35;
+    border: 1px solid #29446e;
+    border-radius: 16px;
+    padding: 22px;
+    margin-top: 20px;
+}
+
+.info {
+    display: flex;
+    justify-content: space-around;
+    flex-wrap: wrap;
+    gap: 12px;
+    color: #00e5ff;
+    font-weight: bold;
+}
+
+#timer {
+    font-size: 36px;
+    color: #ffcc00;
+    margin: 18px;
+}
+
+#mediaImage {
+    display: none;
+    max-width: 100%;
+    max-height: 400px;
+    object-fit: contain;
+    border: 2px solid #00e5ff;
+    border-radius: 12px;
+    margin: 15px auto;
+}
+
+audio {
+    display: none;
+    width: 90%;
+    max-width: 500px;
+    margin: 25px auto;
+}
+
+button {
+    padding: 13px 20px;
+    margin: 8px;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    color: white;
+    background: #1769ff;
+}
+
+button:hover { filter: brightness(1.2); }
+
+.answer-btn { background: #963be8; }
+.submit-btn { background: #e68a00; }
+.next-btn { background: #00a878; }
+
+button:disabled {
+    background: #555;
+    cursor: not-allowed;
+}
+
+.houses {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin-top: 20px;
+    text-align: left;
+}
+
+.house {
+    background: #1c2b49;
+    padding: 15px;
+    border-radius: 10px;
+}
+
+.house input {
+    transform: scale(1.3);
+    margin-right: 10px;
+}
+
+#answer {
+    display: none;
+    color: #00ffae;
+    font-size: 22px;
+    font-weight: bold;
+    margin: 20px;
+}
+
+#status {
+    color: #ffcc00;
+    min-height: 25px;
+}
+
+.source {
+    color: #91a6c8;
+    font-size: 12px;
+}
+
+@media(max-width: 600px) {
+    body { padding: 10px; }
+    .panel { padding: 14px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🎬 AUDIO VISUAL ROUND</h1>
+<p>OXFORD QUIZ COMPETITION 2083</p>
+
+<div class="panel">
+
+    <div class="info">
+        <span id="questionNumber">Question 1 / 10</span>
+        <span id="questionType">PICTURE ROUND</span>
+        <span>+10 Points</span>
+    </div>
+
+    <h2>Identify the Clue!</h2>
+
+    <div id="timer">30</div>
+
+    <img id="mediaImage" src="" alt="Quiz picture clue">
+
+    <audio id="mediaAudio" controls>
+        Your browser does not support audio.
+    </audio>
+
+    <p id="answer"></p>
+
+    <p id="status">
+        All Houses must write their answers on paper.
+    </p>
+
+    <p class="source" id="source"></p>
+
+</div>
+
+<div class="panel">
+
+    <h2>🏆 Select Correct Houses</h2>
+    <p>Tick all Houses that answered correctly.</p>
+
+    <div class="houses">
+
+        <div class="house">
+            <label><input type="checkbox" value="Machhapuchhre">
+            Machhapuchhre</label>
+        </div>
+
+        <div class="house">
+            <label><input type="checkbox" value="Annapurna">
+            Annapurna</label>
+        </div>
+
+        <div class="house">
+            <label><input type="checkbox" value="Dhaulagiri">
+            Dhaulagiri</label>
+        </div>
+
+        <div class="house">
+            <label><input type="checkbox" value="Sagarmatha">
+            Sagarmatha</label>
+        </div>
+
+    </div>
+
+    <button class="submit-btn" id="submitBtn" onclick="submitScores()">
+        SUBMIT SCORES (+10)
+    </button>
+
+    <button class="answer-btn" onclick="showAnswer()">
+        SHOW ANSWER
+    </button>
+
+    <button class="next-btn" id="nextBtn" onclick="nextQuestion()" disabled>
+        NEXT QUESTION →
+    </button>
+
+</div>
+
+</div>
+
+<script>
+
+const questions = [
+
+    // 5 PICTURE QUESTIONS
+
+    {
+        type: "image",
+        media: "https://cdn.loc.gov/service/pnp/hec/28600/28667v.jpg",
+        answer: "Albert Einstein",
+        source: "Library of Congress"
+    },
+
+    {
+        type: "image",
+        media: "https://commons.wikimedia.org/wiki/Special:FilePath/Marie_Curie_c1920.jpg",
+        answer: "Marie Curie",
+        source: "Wikimedia Commons"
+    },
+
+    {
+        type: "image",
+        media: "https://commons.wikimedia.org/wiki/Special:FilePath/Taj_Mahal.jpg",
+        answer: "Taj Mahal — India",
+        source: "Wikimedia Commons"
+    },
+
+    {
+        type: "image",
+        media: "https://commons.wikimedia.org/wiki/Special:FilePath/Machu_Picchu,_Peru.jpg",
+        answer: "Machu Picchu — Peru",
+        source: "Wikimedia Commons"
+    },
+
+    {
+        type: "image",
+        media: "https://commons.wikimedia.org/wiki/Special:FilePath/Petra_Jordan.jpg",
+        answer: "Petra — Jordan",
+        source: "Wikimedia Commons"
+    },
+
+    // 5 AUDIO QUESTIONS
+
+    {
+        type: "audio",
+        media: "https://commons.wikimedia.org/wiki/Special:FilePath/Albert_Einstein.ogg",
+        answer: "Albert Einstein",
+        source: "Wikimedia Commons — Historical recording"
+    },
+
+    {
+        type: "audio",
+        media: "https://commons.wikimedia.org/wiki/Special:FilePath/Apollo13-wehaveaproblem.ogg",
+        answer: "Apollo 13 mission — famous communication",
+        source: "Wikimedia Commons — Historical recording"
+    },
+
+    {
+        type: "audio",
+        media: "https://commons.wikimedia.org/wiki/Special:FilePath/Phrase_de_Neil_Armstrong.oga",
+        answer: "Neil Armstrong",
+        source: "Wikimedia Commons — Historical recording"
+    },
+
+    {
+        type: "audio",
+        media: "https://commons.wikimedia.org/wiki/Special:FilePath/Franz_Josef_I_of_Austria_-_voice_recording_(1900).ogg",
+        answer: "Franz Joseph I of Austria",
+        source: "Wikimedia Commons — Historical recording"
+    },
+
+    {
+        type: "audio",
+        media: "https://commons.wikimedia.org/wiki/Special:FilePath/Roosevelt_Infamy.ogg",
+        answer: "Franklin D. Roosevelt — Pearl Harbor address",
+        source: "Wikimedia Commons — Historical recording"
+    }
+
+];
+
+let currentQuestion = 0;
+let timeLeft = 30;
+let timerInterval = null;
+let scoresSubmitted = false;
+
+const image = document.getElementById("mediaImage");
+const audio = document.getElementById("mediaAudio");
+
+function loadQuestion() {
+
+    clearInterval(timerInterval);
+
+    scoresSubmitted = false;
+    timeLeft = 30;
+
+    const q = questions[currentQuestion];
+
+    document.getElementById("questionNumber").textContent =
+        `Question ${currentQuestion + 1} / ${questions.length}`;
+
+    document.getElementById("questionType").textContent =
+        q.type === "image" ? "PICTURE ROUND" : "AUDIO ROUND";
+
+    document.getElementById("timer").textContent = "30";
+    document.getElementById("answer").style.display = "none";
+    document.getElementById("status").textContent =
+        "All Houses must write their answers on paper.";
+
+    document.getElementById("source").textContent =
+        "Media: " + q.source;
+
+    document.getElementById("submitBtn").disabled = false;
+    document.getElementById("nextBtn").disabled = true;
+
+    document.querySelectorAll(".house input").forEach(box => {
+        box.checked = false;
+        box.disabled = false;
+    });
+
+    audio.pause();
+    audio.removeAttribute("src");
+    audio.load();
+    audio.style.display = "none";
+
+    if (q.type === "image") {
+        image.src = q.media;
+        image.style.display = "block";
+    } else {
+        image.style.display = "none";
+        audio.src = q.media;
+        audio.style.display = "block";
+    }
+
+    startTimer();
+}
+
+function startTimer() {
+
+    timerInterval = setInterval(() => {
+
+        if (timeLeft > 0) {
+            timeLeft--;
+            document.getElementById("timer").textContent = timeLeft;
+        } else {
+            clearInterval(timerInterval);
+            audio.pause();
+
+            document.getElementById("status").textContent =
+                "⏰ Time is up! Check the paper answers.";
+        }
+
+    }, 1000);
+}
+
+async function submitScores() {
+
+    if (scoresSubmitted) return;
+
+    const selected = [
+        ...document.querySelectorAll(".house input:checked")
+    ];
+
+    if (selected.length === 0) {
+        document.getElementById("status").textContent =
+            "Please select at least one correct House.";
+        return;
+    }
+
+    document.getElementById("submitBtn").disabled = true;
+    document.getElementById("status").textContent =
+        "Submitting scores...";
+
+    try {
+
+        for (const box of selected) {
+
+            const response = await fetch("/api/award", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    house: box.value
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error("Score submission failed.");
+            }
+        }
+
+        scoresSubmitted = true;
+        clearInterval(timerInterval);
+
+        document.querySelectorAll(".house input").forEach(box => {
+            box.disabled = true;
+        });
+
+        document.getElementById("status").textContent =
+            "🎉 Scores submitted successfully!";
+
+        document.getElementById("nextBtn").disabled = false;
+
+    } catch (error) {
+
+        document.getElementById("status").textContent =
+            "Error submitting scores. Please check your connection.";
+
+        document.getElementById("submitBtn").disabled = false;
+    }
+}
+
+function showAnswer() {
+
+    const q = questions[currentQuestion];
+
+    document.getElementById("answer").textContent =
+        "Correct Answer: " + q.answer;
+
+    document.getElementById("answer").style.display = "block";
+}
+
+function nextQuestion() {
+
+    if (!scoresSubmitted) return;
+
+    if (currentQuestion < questions.length - 1) {
+
+        currentQuestion++;
+        loadQuestion();
+
+    } else {
+
+        clearInterval(timerInterval);
+
+        image.style.display = "none";
+        audio.pause();
+        audio.style.display = "none";
+
+        document.getElementById("questionNumber").textContent =
+            "COMPLETED";
+
+        document.getElementById("questionType").textContent =
+            "FINAL RESULT";
+
+        document.getElementById("timer").textContent = "DONE";
+
+        document.getElementById("answer").style.display = "none";
+
+        document.getElementById("status").textContent =
+            "🏆 All 10 Audio Visual questions completed!";
+
+        document.getElementById("submitBtn").disabled = true;
+        document.getElementById("nextBtn").disabled = true;
+
+    }
+}
+
+loadQuestion();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,522 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rapid Fire | Oxford Quiz Competition 2083</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        body {
+            background: #080b18;
+            color: white;
+            text-align: center;
+            font-family: Arial, sans-serif;
+        }
+
+        header {
+            padding: 20px;
+        }
+
+        main {
+            max-width: 900px;
+            margin: 25px auto;
+            padding: 20px;
+        }
+
+        h1, h2 {
+            color: #00eaff;
+            text-shadow: 0 0 12px #008cff;
+        }
+
+        .house-name {
+            font-size: 30px;
+            font-weight: bold;
+            color: #b58cff;
+            margin: 20px;
+        }
+
+        .timer {
+            font-size: 65px;
+            font-weight: bold;
+            color: #00ff88;
+            text-shadow: 0 0 15px #00ff88;
+        }
+
+        .question-box {
+            background: #11182c;
+            border: 2px solid #653cff;
+            border-radius: 18px;
+            padding: 35px 20px;
+            margin: 25px 0;
+            box-shadow: 0 0 20px #38218a;
+        }
+
+        #question {
+            font-size: 25px;
+            line-height: 1.6;
+        }
+
+        #answer {
+            display: none;
+            color: #00ff88;
+            font-size: 22px;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+
+        .progress {
+            font-size: 19px;
+            color: #b58cff;
+        }
+
+        .status {
+            font-size: 19px;
+            font-weight: bold;
+            color: #00eaff;
+            min-height: 28px;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            margin: 25px 0;
+        }
+
+        button {
+            border: none;
+            border-radius: 10px;
+            padding: 14px 22px;
+            color: white;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            background: linear-gradient(90deg, #5b25c9, #008cff);
+            transition: 0.2s;
+        }
+
+        button:hover:not(:disabled) {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px #00c8ff;
+        }
+
+        button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .correct {
+            background: linear-gradient(90deg, #008f52, #00c878);
+        }
+
+        .wrong {
+            background: linear-gradient(90deg, #a52a2a, #ed4444);
+        }
+
+        .pass {
+            background: linear-gradient(90deg, #d05b00, #ff9d00);
+        }
+
+        .next {
+            background: linear-gradient(90deg, #006eff, #00c8ff);
+        }
+
+        .answer-button {
+            background: linear-gradient(90deg, #653cff, #a855f7);
+        }
+
+        .leaderboard-button {
+            margin-top: 20px;
+        }
+
+        @media (max-width: 600px) {
+            #question {
+                font-size: 20px;
+            }
+
+            .timer {
+                font-size: 50px;
+            }
+
+            .controls button {
+                width: 90%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>OXFORD QUIZ COMPETITION 2083</h1>
+    <p>THE BATTLE FOR THE CHAMPIONSHIP</p>
+</header>
+
+<main id="game">
+
+    <h2>⚡ RAPID FIRE ROUND</h2>
+
+    <p>10 QUESTIONS | 60 SECONDS | 10 POINTS EACH</p>
+
+    <div class="house-name" id="houseName"></div>
+
+    <div class="timer" id="timer">60</div>
+    <p>SECONDS REMAINING</p>
+
+    <div class="progress" id="progress"></div>
+
+    <div class="question-box">
+        <p id="question"></p>
+        <p id="answer"></p>
+    </div>
+
+    <p class="status" id="status">Get ready!</p>
+
+    <div class="controls">
+
+        <button class="correct" id="correctButton" onclick="markCorrect()">
+            CORRECT (+10)
+        </button>
+
+        <button class="wrong" id="wrongButton" onclick="markWrong()">
+            WRONG
+        </button>
+
+        <button class="pass" id="passButton" onclick="markPass()">
+            PASS
+        </button>
+
+        <button class="answer-button" onclick="revealAnswer()">
+            SHOW ANSWER
+        </button>
+
+        <button class="next" id="nextButton" onclick="nextQuestion()">
+            NEXT QUESTION →
+        </button>
+
+    </div>
+
+    <a href="/leaderboard">
+        <button class="leaderboard-button">VIEW LEADERBOARD</button>
+    </a>
+
+</main>
+
+<script>
+
+const houses = [
+
+    {
+        name: "Machhapuchhre",
+        questions: [
+            ["सन् १८१६ मा नेपाल र ब्रिटिस इस्ट इन्डिया कम्पनीबीच भएको सन्धि कुन हो?", "सुगौली सन्धि"],
+            ["ग्रहहरूको गति सम्बन्धी तीन नियम प्रतिपादन गर्ने वैज्ञानिक को हुन्?", "जोहानेस केप्लर"],
+            ["एसिया र उत्तर अमेरिकालाई छुट्याउने जलसन्धि कुन हो?", "बेरिङ जलसन्धि"],
+            ["विद्युत् धारिताको SI एकाइ के हो?", "फ्याराड"],
+            ["नेपालको पहिलो राष्ट्रिय निकुञ्ज कुन हो?", "चितवन राष्ट्रिय निकुञ्ज"],
+            ["ओजोन तह वायुमण्डलको कुन तहमा अवस्थित छ?", "स्ट्राटोस्फियर"],
+            ["च्याउ तथा ढुसीको अध्ययन गर्ने विज्ञानलाई के भनिन्छ?", "माइकोलोजी"],
+            ["टङ्स्टन तत्वको रासायनिक संकेत के हो?", "W"],
+            ["मुनामदनका लेखक को हुन्?", "लक्ष्मीप्रसाद देवकोटा"],
+            ["सौर्यमण्डलको सबैभन्दा ठूलो प्राकृतिक उपग्रह कुन हो?", "गेनिमिड"]
+        ]
+    },
+
+    {
+        name: "Annapurna",
+        questions: [
+            ["नेपालको पहिलो जलविद्युत् आयोजना कुन हो?", "फर्पिङ जलविद्युत् आयोजना"],
+            ["मानव शरीरका परिपक्व रातो रक्तकोषमा कुन कुरा हुँदैन?", "केन्द्रक"],
+            ["पृथ्वीको भूपर्पटी र म्यान्टलबीचको सीमालाई के भनिन्छ?", "मोहोरोभिसिक असम्बद्धता"],
+            ["एन्टिमोनी तत्वको रासायनिक संकेत के हो?", "Sb"],
+            ["विश्वको सबैभन्दा ठूलो टापु कुन हो?", "ग्रिनल्यान्ड"],
+            ["महादेशीय विस्थापन सिद्धान्त प्रस्तुत गर्ने वैज्ञानिक को हुन्?", "अल्फ्रेड वेगेनर"],
+            ["चुम्बकीय फ्लक्सको SI एकाइ के हो?", "वेबर"],
+            ["सौर्यमण्डलको कुन ग्रह विपरीत दिशामा घुम्छ?", "शुक्र"],
+            ["भूकम्पको अध्ययन गर्ने विज्ञानलाई के भनिन्छ?", "सिस्मोलोजी"],
+            ["नेपालको सबैभन्दा गहिरो तालका रूपमा चिनिने ताल कुन हो?", "शे-फोक्सुण्डो ताल"]
+        ]
+    },
+
+    {
+        name: "Dhaulagiri",
+        questions: [
+            ["परमाणु क्रमाङ्क २६ भएको तत्व कुन हो?", "फलाम"],
+            ["मानव शरीरको सबैभन्दा सानो हड्डी कुन हो?", "स्टेपिज"],
+            ["लाल सागर र अदनको खाडीलाई जोड्ने जलसन्धि कुन हो?", "बाब-अल-मन्देब"],
+            ["बिहारको शोक भनेर चिनिने नेपालको नदी कुन हो?", "कोशी"],
+            ["पेनिसिलिनको खोज गर्ने वैज्ञानिक को हुन्?", "अलेक्जेन्डर फ्लेमिङ"],
+            ["२५ डिग्री सेल्सियसमा शुद्ध पानीको pH मान कति हुन्छ?", "७"],
+            ["पृथ्वीको वायुमण्डलमा सबैभन्दा धेरै पाइने ग्यास कुन हो?", "नाइट्रोजन"],
+            ["सगरमाथा आरोहण गर्ने पहिलो महिला को हुन्?", "जुनको ताबेई"],
+            ["कोषमा प्रोटिन निर्माण गर्ने कोषाङ्ग कुन हो?", "राइबोसोम"],
+            ["ग्रिनविच हुँदै जाने शून्य डिग्री देशान्तर रेखालाई के भनिन्छ?", "प्रधान मध्यान्ह रेखा"]
+        ]
+    },
+
+    {
+        name: "Sagarmatha",
+        questions: [
+            ["सन् १८९३ मा महिलालाई राष्ट्रिय निर्वाचनमा मतदानको अधिकार दिने पहिलो स्वशासित देश कुन हो?", "न्युजिल्यान्ड"],
+            ["आवृत्तिको SI एकाइ के हो?", "हर्ट्ज"],
+            ["आधुनिक नेपालको एकीकरण गर्ने राजा को हुन्?", "पृथ्वीनारायण शाह"],
+            ["मानव शरीरको सबैभन्दा ठूलो आन्तरिक अङ्ग कुन हो?", "कलेजो"],
+            ["ग्रेट रेड स्पट कुन ग्रहमा अवस्थित छ?", "बृहस्पति"],
+            ["कीराहरूको अध्ययन गर्ने विज्ञानलाई के भनिन्छ?", "एन्टोमोलोजी"],
+            ["सामान्य तापक्रममा तरल अवस्थामा रहने अधातु कुन हो?", "ब्रोमिन"],
+            ["काजाकिस्तानको राजधानी कुन हो?", "अस्ताना"],
+            ["फारसको खाडी र ओमानको खाडीलाई जोड्ने जलसन्धि कुन हो?", "होर्मुज जलसन्धि"],
+            ["नेपालको राष्ट्रिय गानको सङ्गीत रचना कसले गरेका हुन्?", "अम्बर गुरुङ"]
+        ]
+    }
+
+];
+
+let houseIndex = 0;
+let questionIndex = 0;
+let timeLeft = 60;
+let timerInterval = null;
+let busy = false;
+let finished = false;
+let questionMarked = false;
+let turnToken = 0;
+
+function displayQuestion() {
+
+    document.getElementById("houseName").textContent =
+        houses[houseIndex].name;
+
+    document.getElementById("progress").textContent =
+        "QUESTION " + (questionIndex + 1) + " / 10";
+
+    document.getElementById("question").textContent =
+        houses[houseIndex].questions[questionIndex][0];
+
+    document.getElementById("answer").textContent =
+        "ANSWER: " + houses[houseIndex].questions[questionIndex][1];
+
+    document.getElementById("answer").style.display = "none";
+
+    document.getElementById("status").textContent =
+        "Choose an option or move to the next question.";
+
+    questionMarked = false;
+    busy = false;
+
+    setButtons(true);
+
+    document.getElementById("nextButton").disabled = false;
+}
+
+function setButtons(enabled) {
+
+    document.getElementById("correctButton").disabled = !enabled;
+    document.getElementById("wrongButton").disabled = !enabled;
+    document.getElementById("passButton").disabled = !enabled;
+
+}
+
+function startTimer() {
+
+    clearInterval(timerInterval);
+
+    timeLeft = 60;
+    updateTimer();
+
+    const currentToken = ++turnToken;
+
+    timerInterval = setInterval(() => {
+
+        if (currentToken !== turnToken || finished) return;
+
+        timeLeft--;
+        updateTimer();
+
+        if (timeLeft <= 0) {
+
+            clearInterval(timerInterval);
+
+            document.getElementById("status").textContent =
+                "TIME OVER! House turn finished.";
+
+            setButtons(false);
+            document.getElementById("nextButton").disabled = true;
+
+            setTimeout(() => {
+                if (currentToken === turnToken) {
+                    nextHouse();
+                }
+            }, 2000);
+
+        }
+
+    }, 1000);
+
+}
+
+function updateTimer() {
+
+    const timer = document.getElementById("timer");
+
+    timer.textContent = timeLeft;
+
+    timer.style.color =
+        timeLeft <= 10 ? "#ff4444" : "#00ff88";
+
+}
+
+function revealAnswer() {
+
+    document.getElementById("answer").style.display = "block";
+
+}
+
+async function markCorrect() {
+
+    if (busy || questionMarked || finished || timeLeft <= 0) return;
+
+    busy = true;
+
+    try {
+
+        const response = await fetch("/api/award", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                house: houses[houseIndex].name
+            })
+        });
+
+        if (!response.ok) {
+            throw new Error("Score error");
+        }
+
+        questionMarked = true;
+
+        document.getElementById("status").textContent =
+            "🎉 CORRECT! +10 POINTS!";
+
+        setButtons(false);
+
+    } catch (error) {
+
+        document.getElementById("status").textContent =
+            "Could not add points. Please try again.";
+
+    }
+
+    busy = false;
+
+}
+
+function markWrong() {
+
+    if (questionMarked || finished || timeLeft <= 0) return;
+
+    questionMarked = true;
+
+    document.getElementById("status").textContent =
+        "WRONG! 0 POINTS.";
+
+    setButtons(false);
+
+}
+
+function markPass() {
+
+    if (questionMarked || finished || timeLeft <= 0) return;
+
+    questionMarked = true;
+
+    document.getElementById("status").textContent =
+        "PASSED! 0 POINTS.";
+
+    setButtons(false);
+
+}
+
+function nextQuestion() {
+
+    if (finished || timeLeft <= 0) return;
+
+    questionIndex++;
+
+    if (questionIndex >= 10) {
+
+        nextHouse();
+
+    } else {
+
+        displayQuestion();
+
+    }
+
+}
+
+function nextHouse() {
+
+    clearInterval(timerInterval);
+    turnToken++;
+
+    houseIndex++;
+
+    if (houseIndex >= houses.length) {
+
+        finishRound();
+        return;
+
+    }
+
+    questionIndex = 0;
+
+    document.getElementById("status").textContent =
+        "NEXT HOUSE: " + houses[houseIndex].name;
+
+    setButtons(false);
+    document.getElementById("nextButton").disabled = true;
+
+    setTimeout(() => {
+
+        if (finished) return;
+
+        displayQuestion();
+        startTimer();
+
+    }, 2000);
+
+}
+
+function finishRound() {
+
+    finished = true;
+
+    clearInterval(timerInterval);
+    turnToken++;
+
+    document.getElementById("game").innerHTML = `
+        <h2>🏆 RAPID FIRE COMPLETED!</h2>
+        <p>All four Houses have completed their turns.</p>
+        <h3>Maximum possible points per House: 100</h3>
+        <br>
+        <a href="/leaderboard">
+            <button>VIEW FINAL LEADERBOARD</button>
+        </a>
+        <br><br>
+        <a href="/dashboard">BACK TO DASHBOARD</a>
+    `;
+
+}
+
+displayQuestion();
+startTimer();
+
+</script>
+
+</body>
+</html>
