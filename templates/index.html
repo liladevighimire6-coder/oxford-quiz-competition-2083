@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oxford Quiz Competition 2083</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <header>
+        <h1>OXFORD QUIZ COMPETITION 2083</h1>
+        <p>Knowledge is the key to success!</p>
+    </header>
+
+    <main>
+        <h2>WELCOME TO OXFORD QUIZ COMPETITION</h2>
+
+        <p>Are you ready to test your knowledge?</p>
+        <p>Challenge yourself and become the champion!</p>
+
+        <a href="{{ url_for('login') }}">
+            <button type="button">START QUIZ</button>
+        </a>
+    </main>
+
+    <footer>
+        <p>© 2083 Oxford Quiz Competition</p>
+        <p>Learn • Think • Win</p>
+    </footer>
+
+</body>
+</html>
